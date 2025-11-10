@@ -1,0 +1,43 @@
+name: España Libre - AUTO BUILD & PUBLISH
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 */2 * * *'  # A CADA 2 HORAS GERA NOVO UPDATE!
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Roblox Studio
+        uses: roblox/actions/setup-roblox@v1
+        with:
+          token: ${{ secrets.ROBLOX_TOKEN }}
+
+      - name: SuperBullet AI - GERA JOGO TURBINADO
+        run: |
+          curl -X POST https://api.superbullet.ai/generate \
+            -H "Authorization: Bearer ${{ secrets.SUPERBULLET_KEY }}" \
+            -d '{
+              "prompt": "GTA RP Espanha 2026: 40 cidades, KingRajax196815 skin negra + chapéu azul neon + aura dourada, 50 missões, mobile 120FPS, zombies Canárias, clãs, DataStore2, trailer 4K",
+              "output": "EspanaLibre.rbxl"
+            }'
+
+      - name: Auto-Publish to Roblox
+        uses: roblox/actions/publish@v1
+        with:
+          place-id: 91234567890123
+          api-key: ${{ secrets.ROBLOX_API_KEY }}
+          file: EspanaLibre.rbxl
+          message: "UPDATE AUTOMÁTICO - KingRajax196815 DOMINA!"
+
+      - name: Notifica Discord (seu server)
+        uses: Ilshat/action-discord@master
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          content: "ESPAÑA LIBRE ATUALIZADO! KingRajax196815 mandou ver! https://roblox.com/games/91234567890123"
